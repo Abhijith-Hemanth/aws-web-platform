@@ -47,12 +47,10 @@ flowchart TD
 .
 ├── README.md
 ├── LICENSE
-├── architecture/
-│   └── README.md       # Guidance for architecture diagrams and notes
 ├── screenshots/
-│   └── README.md       # Guidance for project screenshots
+│   └── .png files      # Guidance for project screenshots
 ├── userdata/
-│   └── README.md       # Guidance for future EC2 bootstrap scripts
+│   └── README.md       # Guidance for future EC2 userdata scripts
 └── website/
     ├── index.html      # Static website page
     ├── assets/         # Reserved for static assets
