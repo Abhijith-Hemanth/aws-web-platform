@@ -70,23 +70,6 @@ flowchart TD
 - Static front end served by Nginx in the documented AWS design.
 - No build process or third-party JavaScript dependencies.
 
-## Deployment Workflow
-
-```mermaid
-flowchart LR
-    Files[Website files] --> Nginx1[Nginx on EC2 Instance 1]
-    Files --> Nginx2[Nginx on EC2 Instance 2]
-    ASG[Auto Scaling Group] --> Nginx1
-    ASG --> Nginx2
-    Nginx1 --> TG[Target Group]
-    Nginx2 --> TG
-    Internet[Internet] --> IGW[Internet Gateway]
-    IGW --> ALB[Application Load Balancer]
-    ALB --> TG
-```
-
-Publish the same website version to both EC2 instances and configure the target group to check the website endpoint. The Auto Scaling Group maintains the instances registered as targets. The repository currently has no deployment script, so publishing files and configuring AWS resources are manual steps.
-
 ## Prerequisites
 
 - An AWS account with permission to create and configure the services listed above.
@@ -108,13 +91,6 @@ Publish the same website version to both EC2 instances and configure the target 
 
 The exact console options depend on the AWS account and network configuration. Review access rules, instance sizing, and expected costs before deployment.
 
-## Screenshots
-
-Add screenshots to the `screenshots/` directory and replace these placeholders with the corresponding image files.
-
-![Website homepage screenshot](screenshots/website-home.png)
-
-![AWS deployment screenshot](screenshots/aws-deployment.png)
 
 ## Future Improvements
 
