@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f4f8fd">
+  <title>AWS Web Platform | Architecture</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #14253b;
+      --muted: #60738a;
+      --line: #dce6f0;
+      --blue: #2479d3;
+      --blue-soft: #edf5ff;
+      --teal: #168a75;
+      --teal-soft: #eaf8f4;
+      --violet: #7459c8;
+      --violet-soft: #f2efff;
+      --surface: #fff;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-width: 320px;
+      padding: clamp(24px, 5vw, 64px) 20px;
+      background: #f4f8fd;
+      color: var(--ink);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      line-height: 1.55;
+    }
+    .architecture-page { width: min(100%, 980px); margin: 0 auto; }
+    .page-heading { max-width: 660px; margin: 0 auto 34px; text-align: center; }
+    .eyebrow { margin: 0 0 10px; color: var(--blue); font-size: .72rem; font-weight: 800; letter-spacing: .16em; text-transform: uppercase; }
+    h1 { margin: 0; font-size: clamp(2rem, 5vw, 3.4rem); line-height: 1.08; letter-spacing: -.045em; }
+    .intro { max-width: 570px; margin: 14px auto 0; color: var(--muted); font-size: 1rem; }
+    .architecture-card { padding: clamp(16px, 4vw, 34px); border: 1px solid #e1e9f2; border-radius: 22px; background: var(--surface); box-shadow: 0 20px 55px rgb(35 67 105 / 8%); }
+    .flow-zone { position: relative; padding: 25px clamp(12px, 4vw, 36px); border: 1px solid #e1eaf3; border-radius: 17px; background: linear-gradient(135deg, #f8fbff, #f3f8fd); }
+    .zone-title { position: absolute; top: -10px; left: 20px; padding: 0 9px; background: var(--surface); color: #788ba1; font-size: .68rem; font-weight: 800; letter-spacing: .13em; }
+    .node { display: flex; align-items: center; gap: 14px; width: min(100%, 510px); min-height: 72px; margin: 0 auto; padding: 12px 16px; border: 1px solid var(--line); border-radius: 13px; background: #fff; box-shadow: 0 7px 20px rgb(33 69 111 / 5%); }
+    .node-icon { display: grid; flex: 0 0 42px; width: 42px; height: 42px; place-items: center; border-radius: 12px; background: var(--blue-soft); color: var(--blue); font-size: 1.25rem; font-weight: 800; }
+    .node-copy { min-width: 0; }
+    .node-title { display: block; font-size: 1rem; font-weight: 750; letter-spacing: -.02em; }
+    .node-detail { display: block; margin-top: 2px; color: var(--muted); font-size: .8rem; }
+    .node-alb { border-color: #bfd8f2; }
+    .node-alb .node-icon { background: #e8f3ff; }
+    .node-target .node-icon { background: var(--violet-soft); color: var(--violet); }
+    .node-asg { border-color: #c9e9df; }
+    .node-asg .node-icon, .node-ec2 .node-icon, .node-nginx .node-icon { background: var(--teal-soft); color: var(--teal); }
+    .connector { display: flex; min-height: 56px; flex-direction: column; align-items: center; justify-content: center; gap: 3px; color: #7489a1; font-size: .69rem; font-weight: 700; text-align: center; }
+    .connector-line { position: relative; width: 2px; height: 18px; background: #b7c9dc; }
+    .connector-line::after { position: absolute; bottom: 1px; left: -4px; width: 8px; height: 8px; border-right: 2px solid #83a1c0; border-bottom: 2px solid #83a1c0; content: ""; transform: rotate(45deg); }
+    .instance-row { display: grid; width: min(100%, 650px); grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin: 0 auto; }
+    .node-ec2 { width: 100%; }
+    .instance-branch { position: relative; width: min(100%, 650px); height: 42px; margin: 0 auto; }
+    .instance-branch::before { position: absolute; top: 0; left: 25%; width: 50%; height: 20px; border: 2px solid #b7c9dc; border-bottom: 0; border-radius: 10px 10px 0 0; content: ""; }
+    .instance-branch::after { position: absolute; top: 19px; left: 50%; width: 2px; height: 22px; background: #b7c9dc; content: ""; }
+    .branch-arrow { position: absolute; z-index: 1; top: 33px; left: calc(50% - 4px); width: 8px; height: 8px; border-right: 2px solid #83a1c0; border-bottom: 2px solid #83a1c0; transform: rotate(45deg); }
+    .node-nginx { border-color: #c9e9df; background: linear-gradient(110deg, #fff, #f8fdfb); }
+    .request-steps { margin-top: 28px; }
+    .request-steps h2 { margin: 0 0 16px; font-size: 1.3rem; letter-spacing: -.025em; }
+    .step-list { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin: 0; padding: 0; list-style: none; counter-reset: request-step; }
+    .step-list li { position: relative; min-height: 126px; padding: 16px 15px 15px 48px; border: 1px solid #e4ebf3; border-radius: 13px; background: #fbfdff; color: var(--muted); font-size: .84rem; counter-increment: request-step; }
+    .step-list li::before { position: absolute; top: 14px; left: 14px; display: grid; width: 24px; height: 24px; place-items: center; border-radius: 8px; background: var(--blue-soft); color: var(--blue); content: counter(request-step, decimal-leading-zero); font-size: .67rem; font-weight: 850; }
+    .step-list strong { display: block; margin-bottom: 5px; color: var(--ink); font-size: .9rem; }
+
+    @media (max-width: 650px) {
+      body { padding-inline: 14px; }
+      .page-heading { margin-bottom: 25px; }
+      .architecture-card { border-radius: 17px; }
+      .flow-zone { padding-inline: 10px; }
+      .node { min-height: 66px; gap: 10px; padding: 10px; }
+      .node-icon { flex-basis: 36px; width: 36px; height: 36px; border-radius: 10px; }
+      .node-title { font-size: .9rem; }
+      .node-detail { font-size: .72rem; }
+      .instance-row { gap: 8px; }
+      .instance-row .node { align-items: flex-start; flex-direction: column; }
+      .instance-row .node-icon { flex-basis: 32px; }
+      .instance-branch { width: 100%; }
+      .step-list { grid-template-columns: 1fr; }
+      .step-list li { min-height: 0; }
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      .node { transition: transform .18s ease, box-shadow .18s ease; }
+      .node:hover { transform: translateY(-2px); box-shadow: 0 12px 25px rgb(33 69 111 / 10%); }
+    }
+  </style>
+</head>
+<body>
+  <main class="architecture-page">
+    <header class="page-heading">
+      <p class="eyebrow">AWS Web Platform · System design</p>
+      <h1>How a request reaches the website</h1>
+      <p class="intro">A public entry point routes each visitor to a healthy Nginx server, while Auto Scaling keeps the application tier ready.</p>
+    </header>
+
+    <section class="architecture-card" aria-label="AWS website request flow">
+      <div class="flow-zone public-zone">
+        <span class="zone-title">INTERNET ENTRY</span>
+        <article class="node">
+          <span class="node-icon" aria-hidden="true">◎</span>
+          <span class="node-copy"><span class="node-title">Internet</span><span class="node-detail">Visitors and clients</span></span>
+        </article>
+        <div class="connector" aria-hidden="true"><span>Incoming request</span><span class="connector-line"></span></div>
+        <article class="node">
+          <span class="node-icon" aria-hidden="true">↗</span>
+          <span class="node-copy"><span class="node-title">Internet Gateway</span><span class="node-detail">Provides the VPC path to the internet</span></span>
+        </article>
+        <div class="connector" aria-hidden="true"><span>Public route</span><span class="connector-line"></span></div>
+        <article class="node node-alb">
+          <span class="node-icon" aria-hidden="true">⇄</span>
+          <span class="node-copy"><span class="node-title">Application Load Balancer</span><span class="node-detail">Accepts HTTP and HTTPS requests</span></span>
+        </article>
+      </div>
+      <div class="connector" aria-hidden="true"><span>Forwards to registered targets</span><span class="connector-line"></span></div>
+
+      <div class="flow-zone application-zone">
+        <span class="zone-title">APPLICATION TIER</span>
+        <article class="node node-target">
+          <span class="node-icon" aria-hidden="true">⊙</span>
+          <span class="node-copy"><span class="node-title">Target Group</span><span class="node-detail">Health checks identify available EC2 targets</span></span>
+        </article>
+        <div class="connector" aria-hidden="true"><span>Fleet maintained by</span><span class="connector-line"></span></div>
+        <article class="node node-asg">
+          <span class="node-icon" aria-hidden="true">⤢</span>
+          <span class="node-copy"><span class="node-title">Auto Scaling Group</span><span class="node-detail">Maintains capacity across Availability Zones</span></span>
+        </article>
+        <div class="connector" aria-hidden="true"><span>Runs the web server fleet</span><span class="connector-line"></span></div>
+        <div class="instance-row" aria-label="Two EC2 instances">
+          <article class="node node-ec2"><span class="node-icon" aria-hidden="true">⌘</span><span class="node-copy"><span class="node-title">EC2 1</span><span class="node-detail">Nginx · Availability Zone 1</span></span></article>
+          <article class="node node-ec2"><span class="node-icon" aria-hidden="true">⌘</span><span class="node-copy"><span class="node-title">EC2 2</span><span class="node-detail">Nginx · Availability Zone 2</span></span></article>
+        </div>
+        <div class="instance-branch" aria-hidden="true"><span class="branch-arrow"></span></div>
+        <article class="node node-nginx">
+          <span class="node-icon" aria-hidden="true">▤</span>
+          <span class="node-copy"><span class="node-title">Nginx Website</span><span class="node-detail">The selected healthy instance returns the site response</span></span>
+        </article>
+      </div>
+
+      <section class="request-steps" aria-labelledby="request-flow-title">
+        <h2 id="request-flow-title">Request flow, step by step</h2>
+        <ol class="step-list">
+          <li><strong>Enter the VPC</strong>A visitor request reaches the Internet Gateway through the public route.</li>
+          <li><strong>Reach the load balancer</strong>The Application Load Balancer accepts the request and passes it to its target group.</li>
+          <li><strong>Choose a healthy target</strong>The target group uses health checks to select an available EC2 instance.</li>
+          <li><strong>Keep capacity ready</strong>The Auto Scaling Group maintains the EC2 fleet and replaces unhealthy instances.</li>
+          <li><strong>Serve the site</strong>Nginx serves the website on the selected instance, and the response returns through the load balancer.</li>
+        </ol>
+      </section>
+    </section>
+  </main>
+</body>
+</html>
