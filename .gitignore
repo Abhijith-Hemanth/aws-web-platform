@@ -1,0 +1,29 @@
+# AWS credentials and local configuration
+.aws/
+*.pem
+*.key
+.env
+.env.*
+!.env.example
+
+# Terraform state and local working files
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
+crash.log
+crash.*.log
+
+# OS and editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Logs and generated output
+*.log
+node_modules/
+dist/
+build/
